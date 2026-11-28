@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import collage with context %}
+{% block title %}Saved outfits · Wardrobe Stylist{% endblock %}
+
+{% block content %}
+  <h1>Saved outfits <span class="sparkle" aria-hidden="true">♡</span></h1>
+
+  {% if outfits %}
+    <div class="outfit-grid">
+      {% for outfit in outfits %}
+        <article class="outfit-card">
+          {{ collage(outfit["items"]) }}
+          <footer>
+            <div>
+              <h2>{{ outfit.name }}</h2>
+              <time datetime="{{ outfit.created_at }}">{{ outfit.created_at[:10] }}</time>
+            </div>
+            <form method="post" action="{{ url_for('delete_outfit', outfit_id=outfit.id) }}"
+                  onsubmit="return confirm('Delete this outfit? Your clothes are kept.');">
+              <button type="submit" class="link-button" aria-label="Delete {{ outfit.name }}">Delete</button>
+            </form>
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p class="empty-icon" aria-hidden="true">👗</p>
+      <p>No outfits yet.</p>
+      <a class="btn" href="{{ url_for('style') }}">Style one ✿</a>
+    </div>
+  {% endif %}
+{% endblock %}

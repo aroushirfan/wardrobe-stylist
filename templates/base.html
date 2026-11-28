@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Wardrobe Stylist{% endblock %}</title>
+  {# Fonts: Fraunces (soft serif headings) + Nunito (rounded body text).
+     If offline, the CSS falls back to Georgia / system fonts. #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,600&family=Nunito:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👗</text></svg>">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}"><span>✿</span> Wardrobe Stylist</a>
+    <nav>
+      {# request.endpoint is the current route's function name; used to highlight the active link #}
+      <a href="{{ url_for('style') }}" class="{{ 'active' if request.endpoint == 'style' }}">Style me</a>
+      <a href="{{ url_for('outfits') }}" class="{{ 'active' if request.endpoint == 'outfits' }}">Outfits</a>
+      <a href="{{ url_for('closet') }}" class="{{ 'active' if request.endpoint == 'closet' }}">Closet</a>
+      <a href="{{ url_for('add_item') }}" class="{{ 'active' if request.endpoint == 'add_item' }}">Add item</a>
+    </nav>
+  </header>
+
+  <main>
+    {# Flash messages from the previous request (e.g. "Added a navy top.") #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for kind, message in messages %}
+        <p class="flash flash-{{ kind }}">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

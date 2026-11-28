@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Add item · Wardrobe Stylist{% endblock %}
+
+{# A row of radio "pills" for one tag. `chosen` holds the previous answers
+   when the form is re-shown after an error, so nothing is lost (including a
+   custom tag that isn't saved yet). `prefix` returns optional decoration per
+   option (an icon or a swatch). `custom` adds a "+ your own" control. #}
+{% macro tag_choice(name, options, legend, labels={}, prefix=none, custom=false) %}
+  {% set previous = chosen.get(name) if chosen else none %}
+  {% set options = options + [previous] if previous and previous not in options else options %}
+  <fieldset data-tag="{{ name }}">
+    <legend>{{ legend }}</legend>
+    <div class="choices">
+      {% for option in options %}
+        <label class="chip">
+          <input type="radio" name="{{ name }}" value="{{ option }}" required
+                 {{ 'checked' if previous == option }}>
+          <span>{% if prefix %}{{ prefix(option) }}{% endif %}{{ labels.get(option, option) }}</span>
+        </label>
+      {% endfor %}
+      {% if custom %}
+        <button type="button" class="chip-add" data-custom-open>+ your own</button>
+      {% endif %}
+    </div>
+    {% if custom %}
+      {# Not a nested <form> (HTML doesn't allow that): these inputs have no
+         `name`, so they aren't submitted. add_item.js turns them into a new
+         radio pill, and only that pill's value is sent. #}
+      <div class="custom-tag" data-custom-box hidden>
+        <input type="text" maxlength="20" placeholder="e.g. {{ 'dusty rose' if name == 'colour' else 'boho' }}"
+               aria-label="Your own {{ name }}">
+        {% if name == "colour" %}
+          <input type="color" value="#c8a2c8" aria-label="Pick the colour">
+        {% endif %}
+        <button type="button" class="btn btn-small" data-custom-add>Add</button>
+        <span class="custom-error" data-custom-error></span>
+      </div>
+    {% endif %}
+  </fieldset>
+{% endmacro %}
+
+{% macro icon(category) %}<span aria-hidden="true">{{ ICONS[category] }}</span>{% endmacro %}
+{% macro swatch(colour) %}<i class="swatch" style="background: {{ SWATCHES.get(colour, '#d9cfd2') }}"></i>{% endmacro %}
+
+{% block content %}
+  <h1>Add something to your closet <span class="sparkle" aria-hidden="true">🧺</span></h1>
+
+  {# enctype is required for file uploads; without it request.files is empty #}
+  <form class="card form" method="post" enctype="multipart/form-data" id="add-form">
+    <label class="field">
+      <span>Photo <small>(product photos on a light background look best; margins are trimmed automatically)</small></span>
+      {# On a phone, accept="image/*" offers "take photo" as well as the gallery #}
+      <input type="file" name="photo" accept="image/*" required>
+    </label>
+
+    {{ tag_choice("category", CATEGORIES, "What is it?", prefix=icon) }}
+    {{ tag_choice("colour", COLOURS, "Colour", prefix=swatch, custom=true) }}
+    {{ tag_choice("warmth", WARMTH, "Weather", labels={"light": "☀️ light", "warm": "❄️ warm", "any": "🌈 any weather"}) }}
+    {{ tag_choice("style", STYLES, "Style", custom=true) }}
+
+    {# Filled by add_item.js when a custom colour is created #}
+    <input type="hidden" name="colour_swatch" value="{{ chosen.get('colour_swatch', '') if chosen }}">
+
+    <button type="submit" class="btn">Add to closet ✿</button>
+  </form>
+
+  <script src="{{ url_for('static', filename='add_item.js') }}"></script>
+{% endblock %}

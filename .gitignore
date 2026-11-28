@@ -1,0 +1,19 @@
+# Secrets: the real API key lives only in .env
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Local data: the SQLite database and uploaded photos are personal, not source code
+*.db
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Local database backups
+backups/
+
+# Tool / test caches
+.pytest_cache/
+.claude/

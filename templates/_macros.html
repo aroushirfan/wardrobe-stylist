@@ -1,0 +1,37 @@
+{# Reusable bits of markup. Import with:
+   {% from "_macros.html" import item_card, tag_chips, collage %} #}
+
+{# The three tags of an item as coloured chips (colour gets a real swatch). #}
+{% macro tag_chips(item) %}
+  <span class="tags">
+    <span class="tag tag-colour"><i class="swatch" style="background: {{ SWATCHES.get(item.colour, '#d9cfd2') }}"></i>{{ item.colour }}</span>
+    <span class="tag tag-warmth-{{ item.warmth }}">{{ "any weather" if item.warmth == "any" else item.warmth }}</span>
+    <span class="tag tag-style">{{ item.style }}</span>
+  </span>
+{% endmacro %}
+
+{# One item as a card. The data-* attributes are read by board.js to know
+   which item was clicked and which slot it belongs in. #}
+{% macro item_card(item, tag="figure") %}
+  <{{ tag }} class="item-card" data-item-id="{{ item.id }}" data-category="{{ item.category }}"
+     data-image="{{ url_for('static', filename='uploads/' ~ item.filename) }}"
+     {% if tag == "button" %}type="button" aria-label="Choose {{ item.colour }} {{ item.category }}"{% endif %}>
+    <img src="{{ url_for('static', filename='uploads/' ~ (item.filename | thumb)) }}"
+         alt="{{ item.colour }} {{ item.category }}" loading="lazy">
+    {{ tag_chips(item) }}
+  </{{ tag }}>
+{% endmacro %}
+
+{# A finished outfit drawn as a collage. Each slot's position comes from
+   style.css (.slot-top, .slot-bag, ...), the same rules the live board
+   uses, so a saved outfit looks exactly like it did on the board. #}
+{% macro collage(items) %}
+  <div class="collage collage-mini">
+    {% for item in items %}
+      <div class="slot slot-{{ item.category }} filled">
+        <img src="{{ url_for('static', filename='uploads/' ~ (item.filename | thumb)) }}"
+             alt="{{ item.colour }} {{ item.category }}" title="{{ item.colour }} {{ item.category }}" loading="lazy">
+      </div>
+    {% endfor %}
+  </div>
+{% endmacro %}

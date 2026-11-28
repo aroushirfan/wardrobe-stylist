@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_card with context %}
+{% block title %}Closet · Wardrobe Stylist{% endblock %}
+
+{% block content %}
+  <h1>My closet <span class="sparkle" aria-hidden="true">🌸</span></h1>
+
+  {% for category, items in items_by_category.items() %}
+    <section class="category">
+      <h2><span class="icon" aria-hidden="true">{{ ICONS[category] }}</span> {{ LABELS[category] }}
+          <span class="count">{{ items | length }}</span></h2>
+
+      {% if items %}
+        <div class="grid">
+          {% for item in items %}{{ item_card(item) }}{% endfor %}
+        </div>
+      {% else %}
+        <p class="empty">Nothing here yet. <a href="{{ url_for('add_item') }}">Add one</a>.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_card with context %}
+{% block title %}Style me · Wardrobe Stylist{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <h1>What's the vibe today? <span class="sparkle" aria-hidden="true">✨</span></h1>
+
+    {# GET form: the prompt ends up in the URL (?prompt=...), so a result
+       can be bookmarked or refreshed without resubmitting anything. #}
+    <form class="prompt-form" method="get" action="{{ url_for('style') }}">
+      <input type="text" name="prompt" value="{{ prompt }}" maxlength="300"
+             placeholder="cosy for a rainy day, smart but comfy…" aria-label="Your prompt">
+      <button type="submit" class="btn">Style me ✿</button>
+    </form>
+
+    {% if prompt %}
+      <p class="explanation">
+        <span class="source">{{ "✦ AI" if result.source == "llm" else "keyword match" }}</span>
+        {{ result.explanation }}
+      </p>
+    {% endif %}
+  </section>
+
+  <div class="style-layout">
+    {# Left: one panel per category the filters kept, showing only matching items.
+       Clicking a card places it on the board (board.js). #}
+    <div class="panels">
+      {% for category, items in panels.items() %}
+        <section class="category panel">
+          <h2><span class="icon" aria-hidden="true">{{ ICONS[category] }}</span> {{ LABELS[category] }}
+              <span class="count">{{ items | length }}</span></h2>
+          {% if items %}
+            <div class="grid">
+              {% for item in items %}{{ item_card(item, tag="button") }}{% endfor %}
+            </div>
+          {% else %}
+            <p class="empty">No matches here. <a href="{{ url_for('closet') }}">See the full closet</a>.</p>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+
+    {# Right: the outfit board, drawn as a collage. Every category has a slot
+       whose position is set in style.css. board.js only fills slots in;
+       this markup is the empty frame. Version B would swap the collage
+       for an avatar using the same slots. #}
+    <aside class="board" id="board" aria-label="Outfit board">
+      <h2>Outfit board</h2>
+      <div class="collage">
+        {% for category in CATEGORIES %}
+          {% set optional = category not in REQUIRED_SLOTS %}
+          <div class="slot slot-{{ category }}" data-slot="{{ category }}"
+               data-optional="{{ optional | lower }}" data-icon="{{ ICONS[category] }}" data-label="{{ LABELS[category] }}">
+            <img alt="" hidden>
+            <span class="slot-empty">
+              <span aria-hidden="true">{{ ICONS[category] }}</span>
+              <small>{{ LABELS[category] }}{{ "?" if optional }}</small>
+            </span>
+            <button type="button" class="slot-remove" hidden
+                    aria-label="{{ ('Hide ' if optional else 'Remove ') ~ LABELS[category] | lower }}">×</button>
+          </div>
+        {% endfor %}
+      </div>
+
+      {# Optional slots the user hid with ×; board.js fills this with "+ Bags" chips. #}
+      <div class="slot-restore" id="slot-restore" hidden></div>
+
+      {# Save form: board.js sends it as JSON to /save-outfit. The name is
+         pre-filled with the prompt, which is usually a good outfit name. #}
+      <form class="save-form" id="save-form" data-url="{{ url_for('save_outfit') }}">
+        <input type="text" name="name" maxlength="60" required
+               value="{{ prompt | capitalize }}" placeholder="Name this look…" aria-label="Outfit name">
+        <div class="board-actions">
+          <button type="submit" class="btn" id="save-outfit" disabled>Save outfit ♡</button>
+          <button type="button" class="btn btn-secondary" id="clear-board">Clear</button>
+        </div>
+        <p class="save-status" id="save-status" role="status" aria-live="polite">Pick a top and a bottom to save.</p>
+      </form>
+    </aside>
+  </div>
+
+  <script src="{{ url_for('static', filename='board.js') }}"></script>
+{% endblock %}
